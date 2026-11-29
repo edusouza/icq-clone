@@ -171,3 +171,8 @@ histórico, derrubada de sessão duplicada e recusa de certificado alterado.
   se não quiser isso.
 - Nomes de arquivo recebidos são sanitizados (sem caminhos) e nunca
   sobrescrevem arquivos existentes.
+
+## Changelog e licença
+
+Mudanças por versão em [CHANGELOG.md](CHANGELOG.md). Distribuído sob a
+licença MIT; veja [LICENSE](LICENSE).
