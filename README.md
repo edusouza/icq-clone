@@ -120,11 +120,23 @@ Comandos:
 
 ## Cliente gráfico (GUI)
 
+![Lista de contatos, conversa e oferta de arquivo](docs/gui-chat.png)
+
 Tela de login/cadastro, lista de contatos agrupada por status com ícones
 coloridos, janelas de conversa flutuantes (Enter envia, Shift+Enter quebra
 linha), arrastar e soltar arquivos na janela para enviar, janelas de busca,
 pedidos de autorização, transferências com barra de progresso, perfil e
 avisos temporários.
+
+Opções: `--config-dir`, `--server`, `--no-tls`, `--auto-login` (usa UIN e
+senha salvos) e `--open-chat <UIN>`.
+
+No Linux a GUI precisa, em tempo de execução, das bibliotecas de janela
+padrão do desktop (X11 ou Wayland, OpenGL e `libxkbcommon-x11`, presentes em
+qualquer desktop comum; em Debian/Ubuntu mínimos: `apt install
+libxkbcommon-x11-0 libgl1`).
+
+![Busca de usuários](docs/gui-search.png)
 
 ## Protocolo
 
