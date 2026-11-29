@@ -1,0 +1,15 @@
+[package]
+name = "icq-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Desktop GUI client for the ICQ clone"
+
+[[bin]]
+name = "icq-gui"
+path = "src/main.rs"
+
+[dependencies]
+icq-client.workspace = true
+clap.workspace = true
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "x11", "wayland", "clipboard"] }

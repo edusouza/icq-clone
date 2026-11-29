@@ -1,0 +1,25 @@
+[package]
+name = "icq-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Client library for the ICQ clone: networking, TLS pinning, state model, sounds"
+
+[dependencies]
+icq-protocol.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+futures.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+rustls.workspace = true
+tokio-rustls.workspace = true
+sha2.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+directories.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+icq-server = { path = "../server" }
+tempfile = "3"
