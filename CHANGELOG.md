@@ -1,70 +1,70 @@
 # Changelog
 
-Todas as mudanças relevantes deste projeto são registradas aqui.
+*[Leia em português](CHANGELOG.pt.md)*
 
-O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
-e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+All notable changes to this project are documented here.
 
-## [Não lançado]
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and the project adheres to [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
 
 ## [0.1.0] - 2026-11-29
 
-Primeira versão: servidor, biblioteca de cliente, cliente gráfico e cliente
-de terminal.
+First release: server, client library, graphical client and terminal client.
 
-### Adicionado
+### Added
 
-#### Protocolo (`icq-protocol`)
-- Quadros JSON com prefixo de tamanho de 4 bytes (máx. 1 MB), mensagens
-  `ClientMsg`/`ServerMsg` com versão de protocolo (`PROTOCOL_VERSION = 1`).
-- Porta padrão 5190; dados binários de arquivo em base64, blocos de 32 KB.
+#### Protocol (`icq-protocol`)
+- JSON frames with a 4-byte length prefix (max. 1 MB), `ClientMsg`/`ServerMsg`
+  messages with a protocol version (`PROTOCOL_VERSION = 1`).
+- Default port 5190; binary file data in base64, 32 KB chunks.
 
-#### Servidor (`icq-server`)
-- Cadastro com UIN sequencial a partir de 100000; senhas com Argon2id.
-- Login com limite de tentativas e atraso em senha errada; novo login com o
-  mesmo UIN derruba a sessão anterior.
-- Lista de contatos com pedidos de autorização (inclusive entregues offline) e
-  opção de perfil para dispensá-los.
-- Presença em tempo real: Online, Free for Chat, Away, N/A, Occupied, DND e
-  Invisível (visto como offline), com mensagem de ausência e resposta
-  automática.
-- Mensagens 1:1 armazenadas em SQLite, entrega offline no login e histórico
-  paginado.
-- Indicador de digitação, busca de usuários (UIN, apelido, nome, e-mail,
-  "só online"), perfil e troca de senha.
-- Retransmissão de arquivos de até 2 GB com aceite/recusa, validação de ordem
-  e tamanho, e cancelamento quando um lado sai.
-- TLS com rustls; certificado autoassinado gerado na primeira execução e
-  impressão digital SHA-256 exibida no log. Opção `--no-tls`.
-- Desconexão de clientes ociosos após 120 s.
+#### Server (`icq-server`)
+- Registration with sequential UINs starting at 100000; Argon2id passwords.
+- Login with attempt limit and delay on wrong passwords; a new login with the
+  same UIN kicks the previous session.
+- Contact list with authorization requests (also delivered offline) and a
+  profile option to waive them.
+- Real-time presence: Online, Free for Chat, Away, N/A, Occupied, DND and
+  Invisible (seen as offline), with away message and automatic reply.
+- One-to-one messages stored in SQLite, offline delivery at login and paged
+  history.
+- Typing indicator, user search (UIN, nickname, name, e-mail, "online only"),
+  profile and password change.
+- File relay up to 2 GB with accept/decline, order and size validation, and
+  cancellation when either side leaves.
+- TLS with rustls; self-signed certificate generated on first run and SHA-256
+  fingerprint printed in the log. `--no-tls` option.
+- Idle clients disconnected after 120 s.
 
-#### Biblioteca de cliente (`icq-client`)
-- Conexão em thread própria com canais síncronos, utilizável por interfaces
-  imediatas e de terminal; fila prioritária para controle e fila limitada
-  para blocos de arquivo.
-- Fixação do certificado na primeira conexão (TOFU) e recusa com alerta se ele
-  mudar, salvo confirmação explícita.
-- Modelo de estado compartilhado (contatos, conversas, não lidas, digitação,
-  transferências, avisos) e sinais para a interface.
-- Configuração persistente por perfil (`--config-dir` / `ICQ_CLONE_HOME`).
-- Sons de notificação originais sintetizados em WAV e tocados pelo player do
-  sistema.
+#### Client library (`icq-client`)
+- Connection on its own thread with synchronous channels, usable from
+  immediate-mode and terminal UIs; priority queue for control messages and a
+  bounded queue for file chunks.
+- Certificate pinning on first connection (TOFU), refusing with a warning if
+  it changes unless explicitly confirmed.
+- Shared state model (contacts, conversations, unread counts, typing,
+  transfers, notices) and signals for the UI.
+- Persistent per-profile settings (`--config-dir` / `ICQ_CLONE_HOME`).
+- Original notification sounds synthesized as WAV and played with the system
+  player.
 
-#### Cliente gráfico (`icq-gui`)
-- Telas de login e cadastro, lista de contatos agrupada por status com ícones
-  desenhados no código, janelas de conversa flutuantes, arrastar e soltar
-  arquivos, busca, autorizações, transferências com progresso, perfil,
-  mensagem de ausência e avisos temporários.
+#### Graphical client (`icq-gui`)
+- Login and registration screens, contact list grouped by status with icons
+  drawn in code, floating conversation windows, drag-and-drop file sending,
+  search, authorizations, transfers with progress, profile, away message and
+  transient notifications.
 
-#### Cliente de terminal (`icq-tui`)
-- Formulários de login e cadastro, lista de contatos com símbolos de status e
-  contadores de não lidas, painel de conversa com indicador de digitação e
-  comandos `/msg`, `/add`, `/auth`, `/search`, `/status`, `/send`, `/accept`,
-  `/history`, `/profile`, `/passwd` entre outros.
+#### Terminal client (`icq-tui`)
+- Login and registration forms, contact list with status symbols and unread
+  counters, conversation pane with typing indicator, and commands such as
+  `/msg`, `/add`, `/auth`, `/search`, `/status`, `/send`, `/accept`,
+  `/history`, `/profile` and `/passwd`.
 
-#### Projeto
-- Testes ponta a ponta com servidor TLS real e dois clientes.
-- README em português, licença MIT e capturas de tela da GUI.
+#### Project
+- End-to-end tests with a real TLS server and two clients.
+- README in English and Portuguese, MIT license and GUI screenshots.
 
-[Não lançado]: https://github.com/edusouza/icq-clone/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/edusouza/icq-clone/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/edusouza/icq-clone/releases/tag/v0.1.0

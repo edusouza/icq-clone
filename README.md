@@ -1,178 +1,181 @@
-# ICQ Clone em Rust
+# ICQ Clone in Rust
 
-Um mensageiro no estilo dos clássicos dos anos 90/2000 (ICQ): cada usuário
-recebe um número **UIN**, monta sua lista de contatos com autorização, troca
-mensagens (inclusive offline), muda de status (Online, Away, N/A, DND,
-Invisível...) e envia arquivos. Servidor e clientes são escritos em Rust.
+*[Leia em português](README.pt.md)*
 
-> Projeto independente e educacional, sem ligação com o ICQ original. Ícones e
-> sons são originais (desenhados/sintetizados no código).
+A messenger in the style of the 90s/2000s classics (ICQ): every user gets a
+numeric **UIN**, builds a contact list with authorization, exchanges messages
+(including offline ones), switches status (Online, Away, N/A, DND,
+Invisible...) and sends files. Server and clients are written in Rust.
 
-## Componentes
+> Independent, educational project with no affiliation to the original ICQ.
+> Icons and sounds are original (drawn/synthesized in code).
 
-| Crate | Binário | Descrição |
+## Components
+
+| Crate | Binary | Description |
 |---|---|---|
-| `crates/protocol` | — | Protocolo compartilhado: mensagens JSON com prefixo de tamanho (4 bytes). |
-| `crates/server` | `icq-server` | Servidor Tokio + SQLite + TLS. |
-| `crates/client` | — | Biblioteca de cliente: conexão em segundo plano, TLS com pinning, modelo de estado, transferência de arquivos, sons. |
-| `crates/gui` | `icq-gui` | Cliente gráfico (egui). |
-| `crates/tui` | `icq-tui` | Cliente de terminal (ratatui). |
+| `crates/protocol` | — | Shared protocol: length-prefixed (4-byte) JSON messages. |
+| `crates/server` | `icq-server` | Tokio server with SQLite and TLS. |
+| `crates/client` | — | Client library: background connection, TLS pinning, state model, file transfers, sounds. |
+| `crates/gui` | `icq-gui` | Graphical client (egui). |
+| `crates/tui` | `icq-tui` | Terminal client (ratatui). |
 
-Os dois clientes usam a mesma biblioteca `icq-client`, então se comportam do
-mesmo jeito e podem conversar entre si.
+Both clients are built on the same `icq-client` library, so they behave the
+same way and can talk to each other.
 
-## Funcionalidades
+## Features
 
-- **Cadastro** com UIN sequencial atribuído pelo servidor (a partir de 100000).
-- **Login** com senha (hash Argon2 no servidor); logar em outro lugar derruba a
-  sessão antiga ("Your UIN was used to log in from another location").
-- **Lista de contatos** com **autorização**: por padrão é preciso pedir
-  permissão para adicionar alguém; o status só aparece depois da aprovação.
-  Cada usuário pode desligar a exigência no perfil.
+- **Registration** with a sequential UIN assigned by the server (starting at 100000).
+- **Login** with password (Argon2 hash on the server); logging in elsewhere
+  kicks the old session ("Your UIN was used to log in from another location").
+- **Contact list** with **authorization**: by default you must ask permission
+  to add someone, and their status only shows up after they approve. Each user
+  can turn this requirement off in their profile.
 - **Status**: Online, Free for Chat, Away, N/A, Occupied, DND, Invisible
-  (aparece offline para os outros), com **mensagem de ausência** enviada como
-  resposta automática.
-- **Mensagens** 1:1, inclusive para quem não está na lista.
-- **Mensagens offline**: guardadas e entregues no próximo login.
-- **Histórico** de conversas no servidor, carregado em páginas.
-- **Indicador de digitação** ("fulano está digitando...").
-- **Transferência de arquivos** retransmitida pelo servidor (até 2 GB), com
-  aceitar/recusar, progresso e cancelamento.
-- **Busca de usuários** por UIN, apelido, nome ou e-mail (opção "só online").
-- **Perfil** (nome, e-mail, idade, gênero, cidade, país, "sobre") e troca de senha.
-- **Sons** de notificação (nova mensagem, contato online, autorização, arquivo).
-- **TLS**: o servidor gera um certificado autoassinado na primeira execução e os
-  clientes fixam a impressão digital (TOFU, como o `known_hosts` do SSH). Se o
-  certificado mudar, a conexão é recusada com um alerta, a menos que o usuário
-  aceite explicitamente o novo.
+  (appears offline to others), with an **away message** sent as an automatic
+  reply.
+- **One-to-one messages**, including to people who are not in your list.
+- **Offline messages**: stored and delivered at the next login.
+- **Conversation history** kept on the server and loaded in pages.
+- **Typing indicator** ("so-and-so is typing...").
+- **File transfer** relayed by the server (up to 2 GB), with accept/decline,
+  progress and cancellation.
+- **User search** by UIN, nickname, name or e-mail ("online only" option).
+- **Profile** (name, e-mail, age, gender, city, country, "about") and password change.
+- Notification **sounds** (new message, contact online, authorization, file).
+- **TLS**: the server generates a self-signed certificate on first run and
+  clients pin its fingerprint (trust on first use, like SSH's `known_hosts`).
+  If the certificate changes, the connection is refused with a warning unless
+  the user explicitly accepts the new one.
 
-## Como rodar
+## Running
 
-Requisitos: Rust estável (1.82+). Nenhuma biblioteca de sistema é necessária
-para servidor e TUI (o SQLite é compilado junto).
+Requirements: stable Rust (1.82+). The server and the TUI need no system
+libraries (SQLite is compiled in).
 
 ```bash
-# 1. Servidor (porta clássica 5190, dados em ./server-data)
+# 1. Server (classic port 5190, data in ./server-data)
 cargo run --release -p icq-server
 
-# 2. Cliente gráfico
+# 2. Graphical client
 cargo run --release -p icq-gui
 
-# 3. Cliente de terminal
+# 3. Terminal client
 cargo run --release -p icq-tui
 ```
 
-Para testar dois usuários na mesma máquina, use perfis separados:
+To try two users on the same machine, use separate profiles:
 
 ```bash
 cargo run -p icq-tui -- --config-dir /tmp/alice
 cargo run -p icq-tui -- --config-dir /tmp/bob
 ```
 
-### Opções do servidor
+### Server options
 
 ```
-icq-server [--listen 0.0.0.0:5190] [--data-dir server-data] [--db arquivo.db]
-           [--cert cert.pem --key key.pem] [--hostname meu.servidor.com]
-           [--no-tls] [--name "Meu servidor"] [--motd "Bem-vindo!"]
+icq-server [--listen 0.0.0.0:5190] [--data-dir server-data] [--db file.db]
+           [--cert cert.pem --key key.pem] [--hostname my.server.com]
+           [--no-tls] [--name "My server"] [--motd "Welcome!"]
 ```
 
-- Sem `--cert/--key`, um certificado autoassinado é gerado em `data-dir`
-  (inclua `--hostname` com o nome/IP público). A impressão digital SHA-256 é
-  mostrada no log de inicialização; compare com a exibida pelo cliente no
-  primeiro acesso.
-- `--no-tls` desliga a criptografia (os clientes precisam de `--no-tls` ou da
-  caixa "TLS" desmarcada).
-- Log detalhado: `RUST_LOG=debug`.
+- Without `--cert/--key`, a self-signed certificate is generated in
+  `data-dir` (pass `--hostname` with the public name/IP). Its SHA-256
+  fingerprint is printed in the startup log; compare it with the one the
+  client shows on first connection.
+- `--no-tls` disables encryption (clients then need `--no-tls` or the "TLS"
+  box unchecked).
+- Verbose logging: `RUST_LOG=debug`.
 
-### Onde ficam os dados do cliente
+### Where client data lives
 
-Configuração e certificados fixados ficam em `~/.config/icq-clone/` (Linux),
-no diretório equivalente em macOS/Windows, ou onde `--config-dir` /
-`ICQ_CLONE_HOME` apontar. Arquivos recebidos vão para `~/Downloads/ICQ Clone`.
+Settings and pinned certificates are stored in `~/.config/icq-clone/` (Linux),
+the equivalent directory on macOS/Windows, or wherever `--config-dir` /
+`ICQ_CLONE_HOME` points. Received files go to `~/Downloads/ICQ Clone` (or a
+`received` folder inside the profile when there is no Downloads folder).
 
-## Cliente de terminal (TUI)
+## Terminal client (TUI)
 
-Teclas: `Tab` alterna entre lista e campo de mensagem, `↑↓` seleciona,
-`Enter` abre a conversa/envia, `PgUp/PgDn` rola (PgUp carrega histórico
-antigo), `F1` ajuda, `Esc` volta, `Ctrl+C` sai. Na tela de login, `F2` abre o
-cadastro. Na lista: `i` detalhes do contato, `a` pedidos de autorização,
-`t` transferências.
+Keys: `Tab` switches between the contact list and the message box, `↑↓`
+selects, `Enter` opens a conversation/sends, `PgUp/PgDn` scrolls (PgUp loads
+older history), `F1` help, `Esc` back, `Ctrl+C` quit. On the login screen,
+`F2` opens registration. In the list: `i` contact details, `a` authorization
+requests, `t` transfers.
 
-Comandos:
+Commands:
 
 ```
-/msg <uin> [texto]        abre conversa (também com quem não é contato)
-/add <uin> [mensagem]     adiciona contato (pede autorização se necessário)
-/remove [uin]             remove contato
-/auth <uin> yes|no [msg]  responde pedido de autorização (/auths lista)
-/search [-o] <texto|uin>  busca usuários (-o: só online)
-/info [uin]               detalhes do usuário
-/status <s> [mensagem]    online, ffc, away, na, occupied, dnd, invisible
-/send <caminho>           envia arquivo ao contato atual
-/accept|/reject [id]      responde oferta de arquivo; /cancel <id>; /transfers
-/history                  carrega mensagens antigas
-/profile [campo valor]    vê/edita perfil (nick, first, last, email, age,
-                          gender, city, country, about, auth on|off)
-/passwd <atual> <nova>    troca a senha
+/msg <uin> [text]         open a conversation (also with non-contacts)
+/add <uin> [message]      add a contact (asks for authorization if needed)
+/remove [uin]             remove a contact
+/auth <uin> yes|no [msg]  answer an authorization request (/auths lists them)
+/search [-o] <text|uin>   find users (-o: online only)
+/info [uin]               user details
+/status <s> [message]     online, ffc, away, na, occupied, dnd, invisible
+/send <path>              send a file to the current contact
+/accept|/reject [id]      answer a file offer; /cancel <id>; /transfers
+/history                  load older messages
+/profile [field value]    view/edit your profile (nick, first, last, email,
+                          age, gender, city, country, about, auth on|off)
+/passwd <current> <new>   change your password
 /sound on|off · /logout · /quit
 ```
 
-## Cliente gráfico (GUI)
+## Graphical client (GUI)
 
-![Lista de contatos, conversa e oferta de arquivo](docs/gui-chat.png)
+![Contact list, conversation and file offer](docs/gui-chat.png)
 
-Tela de login/cadastro, lista de contatos agrupada por status com ícones
-coloridos, janelas de conversa flutuantes (Enter envia, Shift+Enter quebra
-linha), arrastar e soltar arquivos na janela para enviar, janelas de busca,
-pedidos de autorização, transferências com barra de progresso, perfil e
-avisos temporários.
+Login/registration screen, contact list grouped by status with colored icons,
+floating conversation windows (Enter sends, Shift+Enter inserts a newline),
+drag and drop files onto a window to send them, plus windows for search,
+authorization requests, transfers with progress bars, profile and transient
+notifications.
 
-Opções: `--config-dir`, `--server`, `--no-tls`, `--auto-login` (usa UIN e
-senha salvos) e `--open-chat <UIN>`.
+Options: `--config-dir`, `--server`, `--no-tls`, `--auto-login` (uses the saved
+UIN and password) and `--open-chat <UIN>`.
 
-No Linux a GUI precisa, em tempo de execução, das bibliotecas de janela
-padrão do desktop (X11 ou Wayland, OpenGL e `libxkbcommon-x11`, presentes em
-qualquer desktop comum; em Debian/Ubuntu mínimos: `apt install
-libxkbcommon-x11-0 libgl1`).
+On Linux the GUI needs the standard desktop windowing libraries at runtime
+(X11 or Wayland, OpenGL and `libxkbcommon-x11`, present on any regular
+desktop; on minimal Debian/Ubuntu: `apt install libxkbcommon-x11-0 libgl1`).
 
-![Busca de usuários](docs/gui-search.png)
+![User search](docs/gui-search.png)
 
-## Protocolo
+## Protocol
 
-Cada quadro é `u32` big-endian com o tamanho + JSON (`{"type": "...", ...}`).
-Cliente → servidor: `ClientMsg`; servidor → cliente: `ServerMsg` (veja
-`crates/protocol/src/lib.rs`). Blocos de arquivo vão em base64 (32 KB por
-bloco). O cliente envia `ping` a cada 30 s; o servidor fecha conexões ociosas
-após 120 s.
+Each frame is a big-endian `u32` length followed by JSON
+(`{"type": "...", ...}`). Client → server: `ClientMsg`; server → client:
+`ServerMsg` (see `crates/protocol/src/lib.rs`). File chunks are base64-encoded
+(32 KB per chunk). The client sends a `ping` every 30 s; the server closes
+connections idle for 120 s.
 
-Fluxo de arquivo: `file_offer` → servidor gera `transfer_id` (`file_offer_sent`)
-e repassa ao destinatário → `file_respond` → `file_chunk`* → `file_done`.
-Qualquer lado pode mandar `file_cancel`; a desconexão de um lado cancela.
+File flow: `file_offer` → the server assigns a `transfer_id`
+(`file_offer_sent`) and forwards the offer → `file_respond` → `file_chunk`* →
+`file_done`. Either side can send `file_cancel`; a disconnect on either side
+cancels the transfer.
 
-## Testes
+## Tests
 
 ```bash
 cargo test
 ```
 
-Inclui um teste ponta a ponta (`crates/client/tests/end_to_end.rs`) que sobe
-um servidor TLS real e dois clientes, exercitando cadastro, login, busca,
-autorização, presença, invisível, digitação, mensagens com resposta
-automática, transferência de arquivo (aceita e recusada), mensagens offline,
-histórico, derrubada de sessão duplicada e recusa de certificado alterado.
+Includes an end-to-end test (`crates/client/tests/end_to_end.rs`) that starts
+a real TLS server and two clients, covering registration, login, search,
+authorization, presence, invisible mode, typing, messages with auto-reply,
+file transfer (accepted and declined), offline messages, history, duplicate
+session kick and refusal of a changed certificate.
 
-## Notas de segurança
+## Security notes
 
-- Senhas: Argon2id com salt no servidor; atraso e limite de tentativas por
-  conexão em login errado.
-- "Salvar senha" guarda a senha em texto puro no arquivo de configuração do
-  cliente (permissão 0600), como os clientes antigos faziam. Deixe desmarcado
-  se não quiser isso.
-- Nomes de arquivo recebidos são sanitizados (sem caminhos) e nunca
-  sobrescrevem arquivos existentes.
+- Passwords: salted Argon2id on the server; delay and per-connection attempt
+  limit on failed logins.
+- "Save password" stores the password in plain text in the client's settings
+  file (mode 0600), as the old clients did. Leave it unchecked if you don't
+  want that.
+- Received file names are sanitized (no paths) and never overwrite existing
+  files.
 
-## Changelog e licença
+## Changelog and license
 
-Mudanças por versão em [CHANGELOG.md](CHANGELOG.md). Distribuído sob a
-licença MIT; veja [LICENSE](LICENSE).
+Changes per version are in [CHANGELOG.md](CHANGELOG.md). Released under the
+MIT license; see [LICENSE](LICENSE).
