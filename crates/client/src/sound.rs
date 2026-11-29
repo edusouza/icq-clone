@@ -60,7 +60,7 @@ pub fn synthesize(kind: SoundKind) -> Vec<i16> {
             let s = phase.sin() + 0.35 * (2.0 * phase).sin() + 0.12 * (3.0 * phase).sin();
             out.push((s / 1.47 * env * 0.6 * i16::MAX as f32) as i16);
         }
-        out.extend(std::iter::repeat(0).take((gap * RATE as f32) as usize));
+        out.extend(std::iter::repeat_n(0, (gap * RATE as f32) as usize));
     }
     out
 }

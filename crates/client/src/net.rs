@@ -595,9 +595,7 @@ impl Files {
                 offset,
                 data,
             } => {
-                let Some(inc) = self.incoming.get_mut(&transfer_id) else {
-                    return None;
-                };
+                let inc = self.incoming.get_mut(&transfer_id)?;
                 let result = if offset != inc.received {
                     Err(anyhow!("out-of-order data"))
                 } else if inc.received + data.len() as u64 > inc.size {

@@ -616,7 +616,7 @@ impl Conn {
     }
 
     async fn search(&mut self, query: SearchQuery) -> Result<Flow> {
-        let text_empty = query.text.as_deref().map_or(true, |t| t.trim().is_empty());
+        let text_empty = query.text.as_deref().is_none_or(|t| t.trim().is_empty());
         if query.uin.is_none() && text_empty && !query.online_only {
             return self.error("Enter a UIN, nickname, name or e-mail to search").await;
         }

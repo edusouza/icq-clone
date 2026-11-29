@@ -52,13 +52,6 @@ pub fn default_config_dir() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(".icq-clone"))
 }
 
-pub fn default_download_dir() -> PathBuf {
-    directories::UserDirs::new()
-        .and_then(|d| d.download_dir().map(Path::to_path_buf))
-        .unwrap_or_else(|| default_config_dir().join("received"))
-        .join("ICQ Clone")
-}
-
 /// Settings together with the directory they were loaded from.
 #[derive(Clone, Debug)]
 pub struct Profile {
@@ -92,11 +85,15 @@ impl Profile {
         self.dir.join("known_servers.json")
     }
 
+    /// Configured download folder, else `~/Downloads/ICQ Clone`, else a
+    /// `received` folder inside the profile.
     pub fn download_dir(&self) -> PathBuf {
-        self.config
-            .download_dir
-            .clone()
-            .unwrap_or_else(default_download_dir)
+        if let Some(d) = &self.config.download_dir {
+            return d.clone();
+        }
+        directories::UserDirs::new()
+            .and_then(|d| d.download_dir().map(|p| p.join("ICQ Clone")))
+            .unwrap_or_else(|| self.dir.join("received"))
     }
 
     /// Connection options for the configured server.
